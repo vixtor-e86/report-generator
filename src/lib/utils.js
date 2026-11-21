@@ -61,20 +61,22 @@ export function normalizeChapterMarkdown(rawMarkdown) {
   str = str.replace(/\$([^$\n]{1,120})\$/g, '$1');
 
   // LaTeX text wrappers: \text{...}, \mathrm{...}, \mathbf{...}
-  str = str.replace(/\\(?:text|mathrm|mathbf|mathit|textnormal|operatorname)\s*\{((?:[^{}]|{[^{}]*})*)\}/g, '$1');
+  str = str.replace(/\\(?:text|mathrm|mathbf|mathit|textnormal|operatorname)\s*\{([^{}]*)\}/g, '$1');
 
-  // Fractions: \frac{a}{b} -> (a / b)
-  const fracRegex = /\\frac\s*\{((?:[^{}]|{[^{}]*})*)\}\s*\{((?:[^{}]|{[^{}]*})*)\}/g;
+  // Fractions: \frac{a}{b} -> (a / b) (bounded iterations to prevent any regex backtracking or infinite loops)
+  const fracRegex = /\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g;
   let prev = '';
-  while (str !== prev) {
+  let fracIter = 0;
+  while (str !== prev && fracIter < 8) {
     prev = str;
     str = str.replace(fracRegex, '($1 / $2)');
+    fracIter++;
   }
 
   // Roots & common functions
   str = str
-    .replace(/\\sqrt\[3\]\s*\{((?:[^{}]|{[^{}]*})*)\}/g, '³√($1)')
-    .replace(/\\sqrt\s*\{((?:[^{}]|{[^{}]*})*)\}/g, '√($1)')
+    .replace(/\\sqrt\[3\]\s*\{([^{}]*)\}/g, '³√($1)')
+    .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)')
     .replace(/\\(sin|cos|tan|cot|sec|csc|ln|log|exp|max|min|lim)\b/g, '$1')
     .replace(/\\left\(/g, '(').replace(/\\right\)/g, ')')
     .replace(/\\left\[/g, '[').replace(/\\right\]/g, ']')
@@ -121,9 +123,11 @@ export function normalizeChapterMarkdown(rawMarkdown) {
   // 2. Repair & Normalize Markdown Tables so rows never crumble mid-table
   // Step 2a: Collapse blank lines between consecutive pipe-table rows
   let prevTableStr = '';
-  while (str !== prevTableStr) {
+  let tableCollapseIter = 0;
+  while (str !== prevTableStr && tableCollapseIter < 10) {
     prevTableStr = str;
     str = str.replace(/(\n[ \t]*\|[^\n]+\|)[ \t]*\n(?:[ \t]*\n)+([ \t]*\|)/g, '$1\n$2');
+    tableCollapseIter++;
   }
 
   const lines = str.split('\n');

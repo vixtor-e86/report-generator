@@ -109,19 +109,11 @@ export default function Sidebar({
         </div>
 
       <div className="sidebar-nav-new">
-        <button className={`nav-item-new ${activeView === 'dashboard' ? 'active' : ''}`} onClick={() => onViewChange('dashboard')}><Icons.Home /><span>Dashboard</span></button>
+        <button className={`nav-item-new ${activeView === 'dashboard' ? 'active' : ''}`} onClick={() => { onViewChange('dashboard'); if (typeof window !== 'undefined' && window.innerWidth <= 768) onClose?.(); }}><Icons.Home /><span>Dashboard</span></button>
         <div className="nav-group">
           <button className="nav-item-new" onClick={() => setIsDocumentsOpen(!isDocumentsOpen)}><Icons.FileText /><span>Documents</span><span className={`dropdown-chevron ${isDocumentsOpen ? 'open' : ''}`}><Icons.ChevronDown /></span></button>
           {isDocumentsOpen && (
-             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="sub-nav-list">
-              <div className="sub-nav-header">Project Docs</div>
-              {projectDocs.map((doc) => (
-                <div key={doc.id} className="sub-nav-item" style={{ paddingRight: '8px' }}>
-                  <button onClick={() => onFileClick(doc)} style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textAlign: 'left' }}><span style={{ fontSize: '14px' }}>📄</span><span className="truncate" style={{ maxWidth: '100px' }}>{doc.name}</span></button>
-                  <button onClick={(e) => { e.stopPropagation(); onDelete(doc); }} disabled={deleting} className="text-gray-400 hover:text-red-500 transition" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}><Icons.Trash /></button>
-                </div>
-              ))}
-              <label htmlFor="doc-upload" className={`sub-nav-item upload-item ${uploading ? 'opacity-50 pointer-events-none' : ''}`} style={{ marginBottom: '12px' }}><input id="doc-upload" type="file" accept=".pdf,.docx" onChange={handleDocUpload} style={{ display: 'none' }} disabled={uploading} /><Icons.Plus /> Add Component</label>
+             <div className="sub-nav-list">
               <div className="sub-nav-header">Current Project</div>
               {(() => {
                 const list = (chapters && chapters.length > 0)
@@ -138,7 +130,10 @@ export default function Sidebar({
                     <button 
                       key={chNum} 
                       className={`sub-nav-item ${activeView === `chapter-${chNum}` ? 'active' : ''}`} 
-                      onClick={() => onViewChange(`chapter-${chNum}`)}
+                      onClick={() => {
+                        onViewChange(`chapter-${chNum}`);
+                        if (typeof window !== 'undefined' && window.innerWidth <= 768) onClose?.();
+                      }}
                     >
                       Chapter {chNum}
                     </button>
@@ -148,16 +143,16 @@ export default function Sidebar({
               <div className="sub-nav-header">Assets</div>
               {images.map((img) => (
                 <div key={img.id} className={`sub-nav-item ${activeView === `image-${img.id}` ? 'active' : ''}`} style={{ paddingRight: '8px' }}>
-                  <button onClick={() => onViewChange(`image-${img.id}`)} style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textAlign: 'left' }}><span style={{ fontSize: '14px' }}>🖼️</span><span className="truncate" style={{ maxWidth: '100px' }}>{img.original_name || 'Image'}</span></button>
+                  <button onClick={() => { onViewChange(`image-${img.id}`); if (typeof window !== 'undefined' && window.innerWidth <= 768) onClose?.(); }} style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textAlign: 'left' }}><span style={{ fontSize: '14px' }}>🖼️</span><span className="truncate" style={{ maxWidth: '100px' }}>{img.original_name || 'Image'}</span></button>
                   <button onClick={(e) => { e.stopPropagation(); onDelete(img); }} disabled={deleting} className="text-gray-400 hover:text-red-500 transition" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}><Icons.Trash /></button>
                 </div>
               ))}
                <label htmlFor="image-upload" className={`sub-nav-item upload-item ${uploading ? 'opacity-50 pointer-events-none' : ''}`}><input id="image-upload" type="file" accept="image/png, image/jpeg" onChange={handleImageUploadRequest} style={{ display: 'none' }} disabled={uploading} /><Icons.Image /> {uploading ? 'Uploading...' : 'Add Image'}</label>
-            </motion.div>
+            </div>
           )}
         </div>
-        <button className={`nav-item-new ${activeView === 'edit-template' ? 'active' : ''}`} onClick={() => onViewChange('edit-template')}><Icons.Layers /><span>Templates</span></button>
-        <button className={`nav-item-new ${activeView === 'history' ? 'active' : ''}`} onClick={() => onViewChange('history')}><Icons.Clock /><span>History</span></button>
+        <button className={`nav-item-new ${activeView === 'edit-template' ? 'active' : ''}`} onClick={() => { onViewChange('edit-template'); if (typeof window !== 'undefined' && window.innerWidth <= 768) onClose?.(); }}><Icons.Layers /><span>Templates</span></button>
+        <button className={`nav-item-new ${activeView === 'history' ? 'active' : ''}`} onClick={() => { onViewChange('history'); if (typeof window !== 'undefined' && window.innerWidth <= 768) onClose?.(); }}><Icons.Clock /><span>History</span></button>
       </div>
 
       <div className="sidebar-footer-new">

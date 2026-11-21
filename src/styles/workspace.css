@@ -90,10 +90,13 @@
 
 .sidebar-nav-new {
   flex: 1;
+  min-height: 180px;
   display: flex;
   flex-direction: column;
   gap: 4px;
   overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
 }
 
 .nav-item-new {
@@ -110,6 +113,7 @@
   cursor: pointer;
   transition: all 0.2s;
   text-align: left;
+  flex-shrink: 0;
 }
 
 .nav-item-new:hover {
@@ -126,6 +130,7 @@
 .nav-group {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
 }
 
 .dropdown-chevron {
@@ -155,7 +160,7 @@
   flex-direction: column;
   gap: 2px;
   margin-bottom: 8px;
-  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .sub-nav-header {
@@ -165,6 +170,7 @@
   font-weight: 600;
   margin: 8px 0 4px 0;
   letter-spacing: 0.5px;
+  flex-shrink: 0;
 }
 
 .sub-nav-item {
@@ -177,6 +183,7 @@
   text-align: left;
   cursor: pointer;
   transition: all 0.2s;
+  flex-shrink: 0;
 }
 
 .sub-nav-item:hover {

@@ -42,25 +42,28 @@ export default function RightSidebar({
     const validTypes = [
       'application/pdf', 
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/msword',
       'text/plain',
       'text/csv',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel',
       'image/png',
       'image/jpeg',
       'image/jpg',
-      'image/webp'
+      'image/webp',
+      'image/gif'
     ];
     
-    const validExtensions = ['.pdf', '.docx', '.txt', '.xlsx', '.csv', '.png', '.jpg', '.jpeg', '.webp'];
-    const extension = '.' + file.name.split('.').pop().toLowerCase();
+    const validExtensions = ['.pdf', '.docx', '.doc', '.txt', '.xlsx', '.xls', '.csv', '.png', '.jpg', '.jpeg', '.webp', '.gif'];
+    const extension = file.name.includes('.') ? '.' + file.name.split('.').pop().toLowerCase() : '';
     
     if (!validTypes.includes(file.type) && !validExtensions.includes(extension)) {
-      if (onError) onError('Only PNG, JPG, WEBP images and PDF, DOCX, XLSX, CSV, TXT documents are allowed.');
+      if (onError) onError('Only PNG, JPG, WEBP, GIF images and PDF, DOCX, DOC, XLSX, XLS, CSV, TXT documents are allowed.');
       e.target.value = '';
       return;
     }
 
-    const isImage = file.type?.startsWith('image/') || ['.png', '.jpg', '.jpeg', '.webp'].includes(extension);
+    const isImage = file.type?.startsWith('image/') || ['.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(extension);
     const maxBytes = 10 * 1024 * 1024; // 10 MB cap per upload bucket
 
     if (file.size > maxBytes) {
@@ -124,7 +127,7 @@ export default function RightSidebar({
             </div>
             <div className="mb-4">
               <label className={`flex items-center justify-center w-full p-4 border-2 border-dashed border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer transition ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                <input type="file" className="hidden" onChange={handleQuickUpload} disabled={uploading} accept=".pdf,.docx,.txt,.xlsx,.csv,.png,.jpg,.jpeg,.webp" />
+                <input type="file" className="hidden" onChange={handleQuickUpload} disabled={uploading} accept=".pdf,.docx,.doc,.txt,.xlsx,.xls,.csv,.png,.jpg,.jpeg,.webp,.gif" />
                 <div className="text-center">
                   <div className="text-indigo-600 mb-1 flex justify-center">{uploading ? 'Uploading...' : <Icons.Upload />}</div>
                   <span className="text-xs font-semibold text-gray-700 block">{uploading ? 'Please wait...' : 'Upload Image or Document'}</span>

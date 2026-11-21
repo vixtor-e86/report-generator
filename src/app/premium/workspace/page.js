@@ -283,13 +283,16 @@ function WorkspaceContent() {
         { number: 5, title: 'Conclusion & Recommendations' }
       ];
 
-      const rawChapters = project.custom_templates?.structure?.chapters || defaultChapters;
-      const rawNums = rawChapters.map(ch => ch.number || ch.chapter);
+      const templateChapters = project.custom_templates?.structure?.chapters;
+      const rawChapters = (Array.isArray(templateChapters) && templateChapters.length > 0)
+        ? templateChapters
+        : defaultChapters;
+      const rawNums = rawChapters.map(ch => Number(ch.number || ch.chapter) || 0);
       const hasDuplicates = rawNums.length > 1 && (new Set(rawNums.filter(Boolean)).size !== rawNums.length || rawNums.some(n => !n));
 
-      setChapters(rawChapters.map((ch, idx) => {
-        const chNum = hasDuplicates ? (idx + 1) : (ch.number || ch.chapter || (idx + 1));
-        const existing = chapterContent?.find(cc => cc.chapter_number === chNum);
+      const mappedChapters = rawChapters.map((ch, idx) => {
+        const chNum = hasDuplicates ? (idx + 1) : Number(ch.number || ch.chapter || (idx + 1));
+        const existing = chapterContent?.find(cc => Number(cc.chapter_number) === chNum);
         const uploadedText = typeof project.uploaded_chapters?.[`chapter_${chNum}`] === 'string'
           ? project.uploaded_chapters[`chapter_${chNum}`]
           : project.uploaded_chapters?.[`chapter_${chNum}`]?.content || '';
@@ -299,7 +302,25 @@ function WorkspaceContent() {
           title: (existing?.title && existing.title !== ch.title && hasDuplicates) ? existing.title : (ch.title || `Chapter ${chNum}`), 
           content: existing?.content || uploadedText || '' 
         };
-      }));
+      });
+
+      // Ensure any DB chapters in premium_chapters that weren't in rawChapters are still accessible
+      if (Array.isArray(chapterContent)) {
+        for (const cc of chapterContent) {
+          const ccNum = Number(cc.chapter_number);
+          if (ccNum && !mappedChapters.some(mc => Number(mc.number) === ccNum)) {
+            mappedChapters.push({
+              id: cc.id || ccNum,
+              number: ccNum,
+              title: cc.title || `Chapter ${ccNum}`,
+              content: cc.content || ''
+            });
+          }
+        }
+        mappedChapters.sort((a, b) => Number(a.number) - Number(b.number));
+      }
+
+      setChapters(mappedChapters);
     } catch (err) {
       console.error('Fatal workspace load error:', err);
       showNotification('Workspace Error', 'A fatal error occurred. Returning to dashboard.', 'error');
@@ -403,7 +424,11 @@ function WorkspaceContent() {
 
   const handleUpload = async (file, purpose, folder, caption) => {
     const asset = await uploadFile(file, purpose, folder, caption);
-    if (asset) loadWorkspaceData();
+    if (asset) {
+      await loadWorkspaceData();
+    } else {
+      showNotification('Upload Failed', 'Could not upload your file. Please check your connection and try again.', 'error');
+    }
   };
 
   const handleDelete = async (file) => {
