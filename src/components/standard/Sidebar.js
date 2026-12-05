@@ -11,7 +11,10 @@ export default function Sidebar({
   chapters,
   images,
   selectedChapter,
+  activeView = 'chapter',
   onChapterSelect,
+  onTemplateViewSelect,
+  isTemplateCustomized = false,
   onImageUploadComplete,
   sidebarOpen,
   onToggleSidebar,
@@ -165,13 +168,13 @@ export default function Sidebar({
                 key={chapter.id}
                 onClick={() => onChapterSelect(chapter.chapter_number)}
                 className={`w-full text-left px-4 py-3 rounded-xl transition-all duration-200 ${
-                  selectedChapter === chapter.chapter_number
+                  activeView === 'chapter' && selectedChapter === chapter.chapter_number
                     ? 'bg-white border-2 border-slate-900 shadow-sm'
                     : 'bg-transparent border-2 border-transparent hover:bg-slate-200/50 hover:border-slate-200'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className={`font-bold text-xs sm:text-sm ${selectedChapter === chapter.chapter_number ? 'text-slate-900' : 'text-slate-600'}`}>{itemLabel} {chapter.chapter_number}</span>
+                  <span className={`font-bold text-xs sm:text-sm ${activeView === 'chapter' && selectedChapter === chapter.chapter_number ? 'text-slate-900' : 'text-slate-600'}`}>{itemLabel} {chapter.chapter_number}</span>
                   <span className={`text-[9px] px-2 py-0.5 rounded-full font-black uppercase tracking-tighter ${
                       project.is_custom && project.selected_chapters && !project.selected_chapters.includes(chapter.chapter_number)
                         ? 'bg-amber-50 text-amber-700 border border-amber-200' :
@@ -183,10 +186,44 @@ export default function Sidebar({
                       : chapter.status === 'not_generated' ? 'Not Started' : chapter.status === 'generating' ? 'Generating...' : chapter.status}
                   </span>
                 </div>
-                <div className={`text-[11px] font-medium truncate ${selectedChapter === chapter.chapter_number ? 'text-slate-500' : 'text-slate-400'}`}>{chapter.title}</div>
+                <div className={`text-[11px] font-medium truncate ${activeView === 'chapter' && selectedChapter === chapter.chapter_number ? 'text-slate-500' : 'text-slate-400'}`}>{chapter.title}</div>
               </button>
             ))}
           </div>
+
+          {/* Template Editing Navigation */}
+          {onTemplateViewSelect && (
+            <div className="mt-6 pt-5 border-t border-slate-200/80">
+              <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-2">Structure</h3>
+              <button
+                type="button"
+                onClick={onTemplateViewSelect}
+                className={`w-full text-left px-4 py-3 rounded-xl transition-all duration-200 flex items-center justify-between gap-2 ${
+                  activeView === 'template'
+                    ? 'bg-white border-2 border-slate-900 shadow-sm text-slate-900'
+                    : 'bg-white/70 border border-slate-200 hover:border-slate-900 text-slate-700'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                  </svg>
+                  <span className="font-bold text-xs sm:text-sm truncate">Templates</span>
+                </div>
+                {isTemplateCustomized ? (
+                  <span className="text-[9px] px-2 py-0.5 rounded-full font-black uppercase bg-indigo-100 text-indigo-700 shrink-0">
+                    Edited
+                  </span>
+                ) : (
+                  <span className="text-[9px] px-2 py-0.5 rounded-full font-black uppercase bg-slate-100 text-slate-500 shrink-0">
+                    Edit
+                  </span>
+                )}
+              </button>
+            </div>
+          )}
 
           {/* Images Section */}
           <div className="mt-8">

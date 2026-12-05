@@ -8,6 +8,9 @@ export default function TopBar({
   generating,
   project,
   chapters,
+  activeView = 'chapter',
+  onOpenTemplates,
+  onCloseTemplates,
   onEdit,
   onSave,
   onGenerate,
@@ -102,13 +105,17 @@ export default function TopBar({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <h1 className="text-base sm:text-xl font-black text-slate-900 truncate tracking-tight">
-                {chapter ? chapter.title : 'Technical Workspace'}
+                {activeView === 'template' ? 'Project Template' : (chapter ? chapter.title : 'Technical Workspace')}
               </h1>
               <span className="text-[8px] sm:text-[10px] font-black bg-indigo-600 text-white px-1.5 py-0.5 rounded uppercase tracking-widest shrink-0">
                 STANDARD
               </span>
             </div>
-            {chapter && isGenerated && (
+            {activeView === 'template' ? (
+              <p className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 hidden sm:block">
+                Outline Editor • Customize Chapters &amp; Sections
+              </p>
+            ) : chapter && isGenerated && (
               <p className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 hidden sm:block">
                 Project Architect • Chapter {chapter.chapter_number} • Draft
               </p>
@@ -118,7 +125,15 @@ export default function TopBar({
 
         {/* Right: Actions */}
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-          {!chapter ? (
+          {activeView === 'template' ? (
+            <button
+              type="button"
+              onClick={onCloseTemplates}
+              className="bg-slate-900 text-white px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl font-black text-[10px] sm:text-[11px] uppercase tracking-widest hover:bg-black transition-all shadow-sm"
+            >
+              Done Editing
+            </button>
+          ) : !chapter ? (
             <div className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-50 px-2 sm:px-3 py-1 rounded-full border border-slate-100 italic">Init Required</div>
           ) : isEditing ? (
             <>
@@ -140,6 +155,17 @@ export default function TopBar({
             </div>
           ) : !isGenerated ? (
             <>
+              {onOpenTemplates && (
+                <button
+                  onClick={onOpenTemplates}
+                  disabled={generating}
+                  className="bg-white border border-slate-200 text-slate-600 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl font-black text-[10px] uppercase tracking-widest hover:border-slate-900 hover:text-slate-900 transition-all flex items-center gap-1.5"
+                  title="Edit Chapter Structure & Sections"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                  <span className="hidden sm:inline">Edit Template</span>
+                </button>
+              )}
               <button
                 onClick={() => setShowEditDetailsModal(true)}
                 disabled={generating}
@@ -162,6 +188,12 @@ export default function TopBar({
           ) : (
             <div className="flex items-center gap-2">
                 <div className="hidden lg:flex items-center gap-2">
+                    {onOpenTemplates && (
+                      <button onClick={onOpenTemplates} className="bg-white border border-slate-200 text-slate-600 px-3 py-2 rounded-xl font-black text-[10px] uppercase tracking-widest hover:border-slate-900 hover:text-slate-900 transition-all flex items-center gap-1.5" title="Edit Template Structure">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                        Templates
+                      </button>
+                    )}
                     <button onClick={() => setShowEditDetailsModal(true)} className="bg-white border border-slate-200 text-slate-600 px-3 py-2 rounded-xl font-black text-[10px] uppercase tracking-widest hover:border-slate-900 hover:text-slate-900 transition-all flex items-center gap-1.5" title="Edit Scope & Citation Format">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                       Scope
@@ -220,6 +252,12 @@ export default function TopBar({
                           </button>
                         ) : (
                           <>
+                            {onOpenTemplates && (
+                              <button onClick={() => { onOpenTemplates(); setShowMobileMenu(false); }} className="w-full text-left px-5 py-3 hover:bg-slate-50 transition flex items-center gap-3 text-xs font-black uppercase tracking-widest text-slate-600 hover:text-slate-900">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                                Edit Templates
+                              </button>
+                            )}
                             <button onClick={() => { setShowEditDetailsModal(true); setShowMobileMenu(false); }} className="w-full text-left px-5 py-3 hover:bg-slate-50 transition flex items-center gap-3 text-xs font-black uppercase tracking-widest text-slate-600 hover:text-slate-900">
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                               Edit Scope &amp; Refs

@@ -15,6 +15,7 @@ import FeedbackWidget from '@/components/FeedbackWidget';// ✅ NEW
 import ReferralFAB from '@/components/ReferralFAB';
 import CustomModal from '@/components/premium/modals/CustomModal';
 import CustomProjectSetupModal from '@/components/workspace/CustomProjectSetupModal';
+import TemplateEditorView from '@/components/standard/TemplateEditorView';
 
 export default function StandardWorkspace({ params }) {
   const resolvedParams = use(params);
@@ -29,6 +30,9 @@ export default function StandardWorkspace({ params }) {
   const [chapters, setChapters] = useState([]);
   const [images, setImages] = useState([]);
   const [selectedChapter, setSelectedChapter] = useState(1);
+  const [activeView, setActiveView] = useState('chapter'); // 'chapter' | 'template'
+  const [templateData, setTemplateData] = useState(null);
+  const [savingTemplate, setSavingTemplate] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [showModifyModal, setShowModifyModal] = useState(false);
@@ -118,10 +122,23 @@ export default function StandardWorkspace({ params }) {
           console.error('Images error:', imagesError);
         }
 
+        // Fetch resolved template structure (with any per-project edits)
+        let resolvedTemplate = null;
+        try {
+          const tplRes = await fetch(`/api/standard/template?projectId=${projectId}&userId=${currentUser.id}`);
+          if (tplRes.ok) {
+            const tplJson = await tplRes.json();
+            resolvedTemplate = tplJson.template || null;
+          }
+        } catch (tplErr) {
+          console.error('Template load error:', tplErr);
+        }
+
         setUser(currentUser);
         setProject(projectData);
         setChapters(chaptersData || []);
         setImages(imagesData || []);
+        setTemplateData(resolvedTemplate);
         setLoading(false);
 
       } catch (error) {
@@ -227,6 +244,88 @@ export default function StandardWorkspace({ params }) {
       console.error('Update error:', error);
       showNotification('Error', 'Failed to update project details', 'error');
     }
+  };
+
+  // Handle selecting chapter or template view
+  const handleSelectChapter = (chapterNum) => {
+    setSelectedChapter(chapterNum);
+    setActiveView('chapter');
+    setIsEditing(false);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setSidebarOpen(false);
+    }
+  };
+
+  const handleOpenTemplateView = () => {
+    setActiveView('template');
+    setIsEditing(false);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setSidebarOpen(false);
+    }
+  };
+
+  // Handle saving edited template structure
+  const handleSaveTemplate = async (newStructure) => {
+    if (!project || !user) return;
+    setSavingTemplate(true);
+    try {
+      const response = await fetch('/api/standard/template', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: project.id,
+          userId: user.id,
+          structure: newStructure,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to save template');
+      }
+
+      setTemplateData(data.template);
+      await refreshChapters();
+      showNotification(
+        'Template Updated',
+        'Chapter structure saved! Generate or regenerate any chapter to apply your new outline.',
+        'success'
+      );
+    } catch (err) {
+      console.error('Save template error:', err);
+      showNotification('Template Error', err.message || 'Failed to save template structure', 'error');
+    } finally {
+      setSavingTemplate(false);
+    }
+  };
+
+  // Handle resetting template structure back to default
+  const handleResetTemplate = () => {
+    if (!project || !user) return;
+    showNotification(
+      'Reset Template',
+      'Restore the original default chapter titles and sections for this project?',
+      'confirm',
+      async () => {
+        setSavingTemplate(true);
+        try {
+          const response = await fetch(`/api/standard/template?projectId=${project.id}&userId=${user.id}`, {
+            method: 'DELETE',
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to reset template');
+          }
+          setTemplateData(data.template);
+          await refreshChapters();
+          showNotification('Template Reset', 'Original default chapter structure restored.', 'success');
+        } catch (err) {
+          console.error('Reset template error:', err);
+          showNotification('Reset Error', err.message || 'Failed to reset template', 'error');
+        } finally {
+          setSavingTemplate(false);
+        }
+      }
+    );
   };
 
   const [isPrintingFull, setIsPrintingFull] = useState(false);
@@ -531,7 +630,10 @@ export default function StandardWorkspace({ params }) {
         chapters={chapters}
         images={images}
         selectedChapter={selectedChapter}
-        onChapterSelect={setSelectedChapter}
+        activeView={activeView}
+        onChapterSelect={handleSelectChapter}
+        onTemplateViewSelect={handleOpenTemplateView}
+        isTemplateCustomized={!!templateData?.isCustomized}
         onImageUploadComplete={refreshImages}
         sidebarOpen={sidebarOpen}
         onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
@@ -547,6 +649,9 @@ export default function StandardWorkspace({ params }) {
           generating={generating}
           project={project}
           chapters={chapters}
+          activeView={activeView}
+          onOpenTemplates={handleOpenTemplateView}
+          onCloseTemplates={() => setActiveView('chapter')}
           onEdit={() => setIsEditing(true)}
           onSave={() => {}} // Not used, save is in ChapterEdit
           onGenerate={handleGenerate}
@@ -587,6 +692,15 @@ export default function StandardWorkspace({ params }) {
                   </div>
                 ))}
             </div>
+          ) : activeView === 'template' ? (
+            <TemplateEditorView
+              template={templateData}
+              project={project}
+              saving={savingTemplate}
+              onSaveTemplate={handleSaveTemplate}
+              onResetTemplate={handleResetTemplate}
+              onBackToChapters={() => setActiveView('chapter')}
+            />
           ) : !currentChapter ? (
             <div className="max-w-4xl mx-auto bg-white p-12 text-center rounded-[40px] border-2 border-dashed border-slate-200 print:hidden">
               <h3 className="text-2xl font-black text-slate-900 mb-3">Chapter Context Missing</h3>

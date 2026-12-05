@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { getStandardPrompt } from '@/lib/standardPrompts';
 import { callAI, checkTokenLimit, sanitizeAIError } from '@/lib/aiProvider';
 import { fetchDiverseReferences } from '@/lib/referenceExtractor';
+import { getResolvedStandardTemplate } from '@/lib/standardTemplate';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -121,12 +122,8 @@ export async function POST(request) {
       .eq('project_id', projectId)
       .order('order_number', { ascending: true });
 
-    // 9. Fetch template structure
-    const { data: template } = await supabase
-      .from('templates')
-      .select('structure, faculty, ai_instruction')
-      .eq('id', project.template_id)
-      .single();
+    // 9. Fetch resolved template structure (supports user-edited per-project templates)
+    const template = await getResolvedStandardTemplate(supabase, project);
 
     if (!template) {
       throw new Error('Template not found');

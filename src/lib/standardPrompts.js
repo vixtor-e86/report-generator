@@ -130,7 +130,9 @@ function getFacultySpecificPrompt(chapterNumber, data) {
     isCustom = false
   } = data;
 
-  const chapterInfo = templateStructure?.chapters?.find(ch => ch.number === chapterNumber);
+  const chapterInfo = templateStructure?.chapters?.find(
+    (ch, idx) => Number(ch.number || ch.chapter || idx + 1) === Number(chapterNumber)
+  );
   if (!chapterInfo) throw new Error(`Chapter ${chapterNumber} missing from template structure`);
 
   let objectivesInstruction = '';
@@ -190,7 +192,7 @@ STRICT COMPLIANCE MANDATE:
   ` : ''}
 
   REQUIRED SECTIONS:
-  ${chapterInfo.sections.join('\n')}
+  ${Array.isArray(chapterInfo.sections) && chapterInfo.sections.length > 0 ? chapterInfo.sections.join('\n') : 'Structure appropriately for this chapter.'}
   ${getReferenceInstructions(referenceStyle, faculty, chapterNumber, isLastChapter, existingReferences)}
 
   WRITING RULES:

@@ -4,6 +4,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { callAI } from '@/lib/aiProvider';
+import { getResolvedStandardTemplate } from '@/lib/standardTemplate';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -44,12 +45,8 @@ export async function POST(request) {
       );
     }
 
-    // 3. Fetch template structure
-    const { data: template } = await supabase
-      .from('templates')
-      .select('structure')
-      .eq('id', project.template_id)
-      .single();
+    // 3. Fetch resolved template structure (supports user-edited per-project templates)
+    const template = await getResolvedStandardTemplate(supabase, project);
 
     if (!template) {
       return NextResponse.json(
@@ -60,7 +57,7 @@ export async function POST(request) {
 
     // 4. Get chapter info from template
     const chapterInfo = template.structure?.chapters?.find(
-      ch => ch.number === chapterNumber
+      (ch, idx) => Number(ch.number || ch.chapter || idx + 1) === Number(chapterNumber)
     );
 
     if (!chapterInfo) {

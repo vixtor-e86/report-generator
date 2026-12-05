@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { getStandardPrompt } from '@/lib/standardPrompts';
 import { callAI, checkTokenLimit, sanitizeAIError } from '@/lib/aiProvider';
 import { fetchDiverseReferences } from '@/lib/referenceExtractor';
+import { getResolvedStandardTemplate } from '@/lib/standardTemplate';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -114,7 +115,7 @@ export async function POST(request) {
       placeholder: `{{figure${chapterNumber}.${index + 1}}}`
     }));
 
-    const { data: template } = await supabase.from('templates').select('structure, faculty, ai_instruction').eq('id', project.template_id).single();
+    const template = await getResolvedStandardTemplate(supabase, project);
     
     const { data: existingReferences } = await supabase
       .from('project_references')

@@ -12,7 +12,7 @@ export default function EditTemplateModal({ chapter, isOpen, onClose, onSave }) 
 
   useEffect(() => {
     if (chapter) {
-      setEditedTitle(chapter.title);
+      setEditedTitle(chapter.title || '');
       setEditedSections([...(chapter.sections || [])]);
     }
   }, [chapter, isOpen]);
